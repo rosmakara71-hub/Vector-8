@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <title>វិញ្ញាសាប្រឡងតេស្តសមត្ថភាព៖ ធរណីមាត្រក្នុងលំហ (វគ្គ៦)</title>
+    
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    
+    <style>
+        :root { --primary: #2c3e50; --accent: #16a085; --success: #27ae60; }
+        body { font-family: 'Khmer OS Battambang', sans-serif; background: #f4f7f6; padding: 20px; color: #333; line-height: 1.7; }
+        .quiz-container { max-width: 850px; margin: auto; background: #fff; padding: 35px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: var(--primary); margin-bottom: 30px; border-bottom: 3px solid var(--accent); padding-bottom: 15px; }
+        .student-info { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; background: #e8f8f5; padding: 20px; border-radius: 8px; border-left: 5px solid var(--accent); }
+        .student-info div { display: flex; flex-direction: column; }
+        .student-info label { font-weight: bold; margin-bottom: 5px; color: var(--primary); }
+        input[type="text"] { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 1em; }
+        .question-box { margin-bottom: 30px; padding: 20px; border: 1px solid #e1e8ed; background: #fff; border-radius: 8px; }
+        .question-title { font-weight: bold; color: var(--primary); margin-bottom: 15px; font-size: 1.05em; }
+        .options { display: flex; flex-direction: column; gap: 10px; margin-left: 10px; }
+        .options label { cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 5px; border-radius: 4px; }
+        .options label:hover { background: #e8f8f5; }
+        .btn-submit { width: 100%; padding: 15px; background: var(--success); color: white; border: none; font-size: 1.2em; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .btn-submit:hover { background: #219150; }
+        .feedback { margin-top: 15px; padding: 15px; display: none; border-radius: 6px; font-size: 0.95em; }
+        .correct { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .incorrect { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        #summary { text-align: center; margin-top: 30px; font-weight: bold; font-size: 1.4em; color: var(--primary); padding: 20px; background: #e8f8f5; border-radius: 8px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>📝 វិញ្ញាសាតេស្ត៖ ធរណីមាត្រក្នុងលំហ (ទី៨) <br>រៀបរៀងដោយលោកគ្រូ រស់ មករា</h1>
+    
+    <div class="student-info">
+        <div>
+            <label for="sName">ឈ្មោះសិស្ស៖</label>
+            <input type="text" id="sName" placeholder="វាយបញ្ចូលឈ្មោះនៅទីនេះ...">
+        </div>
+        <div>
+            <label for="sClass">ថ្នាក់រៀន៖</label>
+            <input type="text" id="sClass" placeholder="ឧទាហរណ៍៖ ១២អា">
+        </div>
+    </div>
+
+    <form id="quizForm"></form>
+    
+    <button type="button" class="btn-submit" onclick="evaluateQuiz()">បញ្ជូនវិញ្ញាសា និងពិនិត្យលទ្ធផល</button>
+    <div id="summary"></div>
+</div>
+
+<script>
+    // សំណួរថ្មីទាំង ២៥ អំពីធរណីមាត្រក្នុងលំហ (វគ្គ៦)
+    const questions = [
+        { q: "រកកូអរដោនេនៃវ៉ិចទ័រ $\\vec{u} \\times \\vec{v}$ បើ $\\vec{u}=(2, 1, -1)$ និង $\\vec{v}=(1, 0, 3)$?", opt: ["$(3, -7, -1)$", "$(3, 7, -1)$", "$(-3, -7, 1)$", "$(3, -5, -1)$"], ans: "$(3, -7, -1)$", exp: "$\\vec{u} \\times \\vec{v} = \\begin{vmatrix} \\vec{i} & \\vec{j} & \\vec{k} \\\\ 2 & 1 & -1 \\\\ 1 & 0 & 3 \\end{vmatrix} = \\vec{i}(3-0) - \\vec{j}(6+1) + \\vec{k}(0-1) = (3, -7, -1)$" },
+        { q: "រកសមីការប្លង់កាត់តាម $A(0,1,2)$ ហើយមានវ៉ិចទ័រណរម៉ាល់ $\\vec{n} = \\vec{k}$?", opt: ["$z = 2$", "$y = 1$", "$x = 0$", "$y + z = 3$"], ans: "$z = 2$", exp: "$\\vec{n}=(0,0,1)$ នាំឱ្យសមីការប្លង់គឺ $0(x-0) + 0(y-1) + 1(z-2) = 0 \\Rightarrow z = 2$។" },
+        { q: "គណនាចម្ងាយរវាងចំណុច $A(2, 3, 4)$ និងចំណុចឆ្លុះរបស់វាធៀបនឹងអ័ក្ស $Oz$?", opt: ["$2\\sqrt{13}$", "$\\sqrt{13}$", "$8$", "$4$"], ans: "$2\\sqrt{13}$", exp: "ចំណុចឆ្លុះធៀបនឹង $Oz$ គឺ $A'(-2, -3, 4)$។ ចម្ងាយ $AA' = \\sqrt{(-2-2)^2 + (-3-3)^2 + (4-4)^2} = \\sqrt{16+36+0} = \\sqrt{52} = 2\\sqrt{13}$។" },
+        { q: "តើប្លង់ $(P): x + y = 0$ និងប្លង់ $(Q): y + z = 0$ បង្កើតបានមុំប៉ុន្មានដឺក្រេ?", opt: ["$60^\\circ$", "$90^\\circ$", "$45^\\circ$ ", "$30^\\circ$"], ans: "$60^\\circ$", exp: "$\\vec{n}_1=(1,1,0)$, $\\vec{n}_2=(0,1,1)$។ $\\cos\\theta = \\frac{1}{\\sqrt{2}\\cdot\\sqrt{2}} = \\frac{1}{2} \\Rightarrow \\theta = 60^\\circ$។" },
+        { q: "រកសមីការដែនស៊្វែរដែលមានផ្ចិត $I(1, 2, 3)$ ហើយកាត់តាមចំណុច $A(1, 2, 5)$?", opt: ["$(x-1)^2 + (y-2)^2 + (z-3)^2 = 4$", "$(x-1)^2 + (y-2)^2 + (z-3)^2 = 2$", "$x^2 + y^2 + z^2 = 4$", "$(x-1)^2 + (y-2)^2 + (z-3)^2 = 16$"], ans: "$(x-1)^2 + (y-2)^2 + (z-3)^2 = 4$", exp: "កាំ $R^2 = IA^2 = (1-1)^2 + (2-2)^2 + (5-3)^2 = 4$។ ដូចនេះសមីការគឺ $(x-1)^2 + (y-2)^2 + (z-3)^2 = 4$។" },
+        { q: "រកកូអរដោនេវ៉ិចទ័រប្រាប់ទិសនៃបន្ទាត់ដែលជាប្រទាញរវាងប្លង់ $x = 0$ និង $y = 0$?", opt: ["$(0, 0, 1)$", "$(1, 0, 0)$", "$(0, 1, 0)$", "$(1, 1, 0)$"], ans: "$(0, 0, 1)$", exp: "ប្រទាញរវាងប្លង់ $x=0$ ($(Oyz)$) និង $y=0$ ($(Oxz)$) គឺអ័ក្ស $Oz$ ដែលមានវ៉ិចទ័រប្រាប់ទិស $(0,0,1)$។" },
+        { q: "គណនាមាឌតេត្រាអែតដែលសង់លើវ៉ិចទ័រ $\\vec{u}=(2,0,0)$, $\\vec{v}=(0,3,0)$, $\\vec{w}=(0,0,4)$?", opt: ["$4$", "$24$", "$12$", "$8$"], ans: "$4$", exp: "មាឌតេត្រាអែត $V = \\frac{1}{6}|(\\vec{u}\\times\\vec{v})\\cdot\\vec{w}| = \\frac{1}{6}|2\\times 3\\times 4| = \\frac{24}{6} = 4$។" },
+        { q: "រកតម្លៃ $a$ ដើម្បីឱ្យវ៉ិចទ័រ $\\vec{u}=(a, a, 1)$ មានប្រវែងស្មើ $\\sqrt{3}$?", opt: ["$\\pm 1$", "$\\pm 2$", "$1$", "$0$"], ans: "$\\pm 1$", exp: "$|\\vec{u}|| = \\sqrt{a^2+a^2+1^2} = \\sqrt{3} \\Rightarrow 2a^2 + 1 = 3 \\Rightarrow 2a^2 = 2 \\Rightarrow a = \\pm 1$។" },
+        { q: "រកសមីការប្លង់កាត់តាមចំណុច $A(1,0,0)$ ហើយស្របនឹងប្លង់កូអរដោនេ $(Oyz)$?", opt: ["$x = 1$", "$y = 0$", "$z = 0$", "$x + y + z = 1$"], ans: "$x = 1$", exp: "ប្លង់ស្របនឹង $(Oyz)$ មានទម្រង់ $x = c$។ ដោយសារកាត់តាម $A(1,0,0)$ នាំឱ្យ $x = 1$។" },
+        { q: "តើបន្ទាត់ $(L_1): \\begin{cases} x = t \\\\ y = 0 \\\\ z = 0 \\end{cases}$ និង $(L_2): \\begin{cases} x = 0 \\\\ y = s \\\\ z = 1 \\end{cases}$ មានទំនាក់ទំនងគ្នាយ៉ាងណា?", opt: ["ខ្វែងគ្នា", "កាត់គ្នា", "ស្របគ្នា", "ជាន់គ្នា"], ans: "ខ្វែងគ្នា", exp: "$(L_1)$ គឺជាអ័ក្ស $Ox$ ចំណែក $(L_2)$ ស្របនឹងអ័ក្ស $Oy$ នៅកម្ពស់ $z=1$។ បន្ទាត់ទាំងពីរមិនស្របគ្នាចែកគ្មានចំណុចប្រសព្វ នាំឱ្យវាខ្វែងគ្នា។" },
+        { q: "រកចម្ងាយពីចំណុច $P(3, 4, 5)$ ទៅកាន់ប្លង់ $(Oxy)$?", opt: ["$5$", "$3$", "$4$", "$\\sqrt{50}$"], ans: "$5$", exp: "ចម្ងាយពីចំណុចទៅប្លង់ $(Oxy)$ គឺស្មើនឹងតម្លៃដាច់ខាតនៃកូអរដោនេ $z$ ពោលគឺ $|5| = 5$។" },
+        { q: "រកសមីការប៉ារ៉ាម៉ែត្រនៃបន្ទាត់កាត់តាម $O(0,0,0)$ និងមានវ៉ិចទ័រប្រាប់ទិស $\\vec{u}=(1, -1, 1)$?", opt: ["$\\begin{cases} x = t \\\\ y = -t \\\\ z = t \\end{cases}$", "$\\begin{cases} x = 1+t \\\\ y = -1-t \\\\ z = 1+t \\end{cases}$", "$\\begin{cases} x = t \\\\ y = t \\\\ z = t \\end{cases}$", "$\\begin{cases} x = -t \\\\ y = t \\\\ z = -t \\end{cases}$"], ans: "$\\begin{cases} x = t \\\\ y = -t \\\\ z = t \\end{cases}$", exp: "តាមរូបមន្តសមីការប៉ារ៉ាម៉ែត្រកាត់តាមគល់កូអរដោនេ៖ $x=at, y=bt, z=ct$។" },
+        { q: "តើដែនស៊្វែរ $x^2 + y^2 + z^2 - 2z = 0$ មានកាំស្មើនឹងប៉ុន្មាន?", opt: ["$1$", "$2$", "$0$", "$\\sqrt{2}$"], ans: "$1$", exp: "សរសេរជាទម្រង់ស្តង់ដារ៖ $x^2 + y^2 + (z-1)^2 = 1 \\Rightarrow R = 1$។" },
+        { q: "រកតម្លៃ $k$ ដើម្បីឱ្យប្លង់ $x + ky + z = 0$ កែងនឹងប្លង់ $x - y - z = 0$?", opt: ["$0$", "$1$", "$-1$", "$2$"], ans: "$0$", exp: "ផលគុណស្កាលែនៃវ៉ិចទ័រណរម៉ាល់៖ $(1)(1) + (k)(-1) + (1)(-1) = 0 \\Rightarrow 1 - k - 1 = 0 \\Rightarrow k = 0$។" },
+        { q: "គណនាផ្ទៃក្រឡាប្រឡេឡូក្រាមសង់លើវ៉ិចទ័រ $\\vec{u}=(1,1,0)$ និង $\\vec{v}=(1,0,1)$?", opt: ["$\\sqrt{3}$", "$3$", "$\\sqrt{2}$", "$1$"], ans: "$\\sqrt{3}$", exp: "$\\vec{u} \\times \\vec{v} = (1, -1, -1)$។ ផ្ទៃក្រឡា $S = ||\\vec{u} \\times \\vec{v}|| = \\sqrt{1^2 + (-1)^2 + (-1)^2} = \\sqrt{3}$។" },
+        { q: "រកកូអរដោនេនៃចំណុចកណ្តាលនៃអង្កត់ $AB$ ਬើ $A(1, -2, 3)$ និង $B(3, 4, -1)$?", opt: ["$(2, 1, 1)$", "$(4, 2, 2)$", "$(2, -1, 1)$", "$(1, 3, 1)$"], ans: "$(2, 1, 1)$", exp: "$I = \\left(\\frac{1+3}{2}, \\frac{-2+4}{2}, \\frac{3-1}{2}\\right) = (2, 1, 1)$។" },
+        { q: "បើ $\\vec{u}$ និង $\\vec{v}$ ជាវ៉ិចទ័រឯកតាកែងគ្នា តើ $||\\vec{u} - \\vec{v}||$ ស្មើនឹងអ្វី?", opt: ["$\\sqrt{2}$", "$0$", "$2$", "$1$"], ans: "$\\sqrt{2}$", exp: "$||\\vec{u}-\\vec{v}||^2 = ||\\vec{u}||^2 + ||\\vec{v}||^2 - 2\\vec{u}\\cdot\\vec{v} = 1 + 1 - 0 = 2 \\Rightarrow ||\\vec{u}-\\vec{v}|| = \\sqrt{2}$។" },
+        { q: "រកសមីការប្លង់ដែលកាត់តាម $O(0,0,0)$ ហើយកែងនឹងអ័ក្ស $Ox$?", opt: ["$x = 0$", "$y = 0$", "$z = 0$", "$y + z = 0$"], ans: "$x = 0$", exp: "អ័ក្ស $Ox$ មានវ៉ិចទ័រប្រាប់ទិស $(1,0,0)$ ដែលក្លាយជាវ៉ិចទ័រណរម៉ាល់ប្លង់ នាំឱ្យបានសមីការ $1(x-0)=0 \\Rightarrow x=0$។" },
+        { q: "តើកន្សោម $(\\vec{u} \\times \\vec{v}) \\cdot \\vec{k} = 0$ បញ្ជាក់ថាវ៉ិចទ័រ $\\vec{u}$ និង $\\vec{v}$ ស្ថិតក្នុងស្ថានភាពបែបណាធៀបនឹងអ័ក្ស $Oz$?", opt: ["ផលគុណខ្វែងរបស់វាស្របនឹងប្លង់ $(Oxy)$ ឬកែងនឹង $Oz$", "វ៉ិចទ័រទាំងពីរស្របនឹង $Oz$", "វ៉ិចទ័រទាំងពីរកែងគ្នា", "មិនបញ្ជាក់អ្វីទាំងអស់"], ans: "ផលគុណខ្វែងរបស់វាស្របនឹងប្លង់ $(Oxy)$ ឬកែងនឹង $Oz$", exp: "ផលគុណស្កាលែស្មើ $0$ មានន័យថា $\\vec{u} \\times \\vec{v} \\perp \\vec{k}$ ដូចនេះវ៉ិចទ័រលទ្ធផលកែងនឹងអ័ក្ស $Oz$។" },
+        { q: "រកកូអរដោនេចំណុចប្រសព្វរវាងបន្ទាត់ $(L): \\begin{cases} x = 1 \\\\ y = 2 \\\\ z = t \\end{cases}$ និងប្លង់ $z = 4$?", opt: ["$(1, 2, 4)$", "$(1, 2, 0)$", "$(0, 0, 4)$", "$(1, 2, -4)$"], ans: "$(1, 2, 4)$", exp: "ជំនួស $z=4$ ចូលក្នុងសមីការប៉ារ៉ាម៉ែត្រភ្លាមៗ គេបាន $t=4$ នាំឱ្យចំណុចប្រសព្វគឺ $(1, 2, 4)$។" },
+        { q: "គណនាផលគុណស្កាលែ $(\\vec{i} + 2\\vec{j}) \\cdot (2\\vec{i} - \\vec{j})$?", opt: ["$0$", "$4$", "$2$", "$-2$"], ans: "$0$", exp: "$(1)(2) + (2)(-1) + (0)(0) = 2 - 2 = 0$ នាំឱ្យវ៉ិចទ័រទាំងពីរកែងគ្នា។" },
+        { q: "រកចម្ងាយពីគល់កូអរដោនេ $O(0,0,0)$ ទៅកាន់បន្ទាត់ $(L): \\frac{x-3}{0} = \\frac{y-4}{0} = \\frac{z}{1}$?", opt: ["$5$", "$3$", "$4$", "$0$"], ans: "$5$", exp: "បន្ទាត់នេះកាត់តាម $(3,4,0)$ ហើយស្របនឹងអ័ក្ស $Oz$ ដូចនេះចម្ងាយខ្លីបំផុតគឺ $\\sqrt{3^2+4^2} = 5$។" },
+        { q: "តើផ្ចិតនៃដែនស៊្វែរ $x^2 + y^2 + z^2 - 4x + 6y - 8z + 4 = 0$ ស្ថិតនៅត្រង់ណា?", opt: ["$(2, -3, 4)$", "$(-2, 3, -4)$", "$(4, -6, 8)$", "$(2, 3, 4)$"], ans: "$(2, -3, 4)$", exp: "ផ្ចិត $I\\left(-\\frac{-4}{2}, -\\frac{6}{2}, -\\frac{-8}{2}\right) = I(2, -3, 4)$។" },
+        { q: "បើប្លង់ $(P)$ មានវ៉ិចទ័រណរម៉ាល់ $\\vec{n}=(1, -1, 1)$ តើវាស្របនឹងបន្ទាត់ណាខាងក្រោម?", opt: ["បន្ទាត់ដែលមានវ៉ិចទ័រប្រាប់ទិស $(1, 1, 0)$", "បន្ទាត់ដែលមានវ៉ិចទ័រប្រាប់ទិស $(1, -1, 1)$", "បន្ទាត់ដែលមានវ៉ិចទ័រប្រាប់ទិស $(0, 0, 1)$", "មិនស្របនឹងបន្ទាត់ណាទាំងអស់"], ans: "បន្ទាត់ដែលមានវ៉ិចទ័រប្រាប់ទិស $(1, 1, 0)$", exp: "ប្លង់ស្របនឹងបន្ទាត់កាលណា $\\vec{n} \\cdot \\vec{u} = 0$។ ពិនិត្យ៖ $(1)(1) + (-1)(1) + (1)(0) = 1 - 1 + 0 = 0$ ពិត។" },
+        { q: "គណនាផលគុណចម្រុះ $(\\vec{i} \\times \\vec{j}) \\cdot \\vec{k}$?", opt: ["$1$", "$0$", "$-1$", "$\\vec{0}$"], ans: "$1$", exp: "$\\vec{i} \\times \\vec{j} = \\vec{k} \\Rightarrow \\vec{k} \\cdot \\vec{k} = 1$។" }
+    ];
+
+    // មុខងារសម្រាប់ Shuffle Array (Algorithm: Fisher-Yates)
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // ១. ធ្វើការ Shuffle លំដាប់លំហាត់
+    const shuffledQuestions = shuffle([...questions]);
+
+    const form = document.getElementById('quizForm');
+    shuffledQuestions.forEach((item, i) => {
+        // ២. ធ្វើការ Shuffle លំដាប់ជម្រើសចម្លើយនៅក្នុងសំណួរនីមួយៗ
+        let shuffledOptions = shuffle([...item.opt]);
+
+        let optHtml = shuffledOptions.map(o => `
+            <label>
+                <input type="radio" name="q${i}" value="${o}"> ${o}
+            </label>
+        `).join('');
+        
+        form.innerHTML += `
+            <div class="question-box">
+                <div class="question-title">សំណួរទី ${i+1}: ${item.q}</div>
+                <div class="options">${optHtml}</div>
+                <div id="r${i}" class="feedback"></div>
+            </div>
+        `;
+    });
+
+    // មុខងារកែពិន្ទុ និងបង្ហាញដំណោះស្រាយ
+    function evaluateQuiz() {
+        const name = document.getElementById('sName').value.trim();
+        const sClass = document.getElementById('sClass').value.trim();
+
+        if (!name || !sClass) {
+            alert("សូមបំពេញឈ្មោះ និងថ្នាក់រៀនរបស់សិស្សជាមុនសិន!");
+            return;
+        }
+
+        let score = 0;
+        shuffledQuestions.forEach((item, i) => {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            const resBox = document.getElementById(`r${i}`);
+            resBox.style.display = "block";
+
+            if (selected && selected.value === item.ans) {
+                score++;
+                resBox.className = "feedback correct";
+                resBox.innerHTML = "✅ <b>ត្រឹមត្រូវ!</b> ដំណោះស្រាយ៖ " + item.exp;
+            } else {
+                resBox.className = "feedback incorrect";
+                resBox.innerHTML = "❌ <b>មិនត្រឹមត្រូវទេ!</b> ចម្លើយដែលត្រូវគឺ៖ " + item.ans + "<br>💡 <b>ការពន្យល់៖</b> " + item.exp;
+            }
+        });
+
+        const summaryBox = document.getElementById('summary');
+        summaryBox.style.display = "block";
+        summaryBox.innerHTML = `🎓 បេក្ខជន៖ ${name} | ថ្នាក់៖ ${sClass} <br> 📊 លទ្ធផលទទួលបាន៖ ${score} / ${shuffledQuestions.length} សំណួរ (ចំណាត់ថ្នាក់៖ ${Math.round((score/25)*100)}%)`;
+        
+        if (window.MathJax) {
+            MathJax.typesetPromise();
+        }
+        
+        summaryBox.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+</body>
+</html>
